@@ -1,0 +1,3 @@
+{
+  "functions": { "api/music.mjs": { "includeFiles": "assets/font.woff2" } }
+}

@@ -1,0 +1,36 @@
+name: Redraw profile cards
+
+on:
+  schedule:
+    - cron: "30 18 * * *" # midnight in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Contribution orbit
+        run: node scripts/orbit.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Languages card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=Sibikrish3000&layout=compact&langs_count=6&hide=jupyter%20notebook,html&disable_animations=true&hide_border=true&border_radius=14&bg_color=0d3b47&title_color=ffd98a&text_color=e8f4ef
+          path: assets/langs.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git diff --cached --quiet || { git commit -m "Redraw profile cards" && git push; }

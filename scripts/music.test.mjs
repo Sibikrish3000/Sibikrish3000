@@ -1,0 +1,60 @@
+// node --test scripts/music.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import handler, { ago, merge, openUrl, parse, render } from '../api/music.mjs';
+
+const listen = (track_name, meta = {}) => ({ listened_at: 1000, track_metadata: { track_name, artist_name: 'A & B', ...meta } });
+const reply = (...listens) => ({ payload: { listens } });
+const known = {
+  recording_name: 'Clean', caa_id: 7, caa_release_mbid: 'abc',
+  url_rels: [{ url: 'https://open.spotify.com/x' }, { url: 'https://music.youtube.com/watch?v=1' }],
+};
+const call = async (url) => {
+  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
+  await handler({ url }, res);
+  return res;
+};
+
+test('uses the matched title, cover and link when a song is recognised', () => {
+  const [t] = parse(reply(listen('Clean - Romanized', { mbid_mapping: known })));
+  assert.equal(t.title, 'Clean');
+  assert.equal(t.art, 'https://coverartarchive.org/release/abc/7-250.jpg');
+  assert.equal(openUrl(t), 'https://music.youtube.com/watch?v=1');
+});
+
+test('falls back to submitted names and a search', () => {
+  const [t] = parse(reply(listen('<script>"')));
+  assert.equal(t.art, '');
+  assert.ok(!render([t]).includes('<script>'));
+  assert.equal(openUrl(t), 'https://music.youtube.com/search?q=%3Cscript%3E%22%20A%20%26%20B');
+  assert.deepEqual(parse({}), []);
+});
+
+test('shows a playing song once', () => {
+  const now = parse(reply(listen('x')), true);
+  assert.deepEqual(merge(now, parse(reply(listen('x'), listen('y')))).map((t) => [t.title, t.playing]), [['x', true], ['y', false]]);
+  assert.equal(merge([], parse(reply(listen('x')))).length, 1);
+});
+
+test('formats elapsed time', () => {
+  assert.deepEqual([0, 300, 7200, 200000].map((s) => ago(0, s)), ['just now', '5 min ago', '2 h ago', '2 d ago']);
+});
+
+test('serves a card with its cover, and redirects on ?go', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.includes('coverartarchive')) return new Response('img', { headers: { 'content-type': 'image/jpeg' } });
+    return Response.json(url.endsWith('playing-now') ? reply() : reply(listen('Song', { mbid_mapping: known })));
+  });
+  const card = await call('/api/music');
+  assert.match(card.headers['Content-Type'], /^image\/svg\+xml/);
+  assert.match(card.body, /data:image\/jpeg;base64,aW1n[\s\S]*Clean/);
+  const go = await call('/api/music?go');
+  assert.equal(go.statusCode, 302);
+  assert.equal(go.headers.Location, 'https://music.youtube.com/watch?v=1');
+});
+
+test('still draws a card when ListenBrainz is down', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
+  assert.match((await call('/api/music')).body, /Nothing playing/);
+});
