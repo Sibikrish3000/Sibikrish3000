@@ -7,20 +7,66 @@ const fontFace = `${face('Big', 'grenze-gotisch')}${face('Body', 'grenze')}text{
 const f = (n) => +n.toFixed(1);
 const noise = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1; // fixed scatter, same every run
 
-// Hair blown to the right: long tapering locks from the crown.
-const locks = Array.from({ length: 26 }, (_, i) => {
-  const t = i / 25, x = -84 + t * 168, y = 58 - Math.sin(t * Math.PI) * 72;
-  const long = 70 + noise(i + 3) * 70, drop = -34 + t * 90 + noise(i + 40) * 26;
-  return `M${f(x - 13)} ${f(y + 12)}Q${f(x + 8)} ${f(y - 34)} ${f(x + long)} ${f(y + drop)}Q${f(x + long * 0.45)} ${f(y + drop * 0.3 + 8)} ${f(x + 15)} ${f(y + 22)}z`;
+// One lock of hair: a curve from root to tip that tapers to a point.
+const lock = ([x, y], [ax, ay], [bx, by], [tx, ty], w) => {
+  const len = Math.hypot(ax - x, ay - y) || 1, nx = (-(ay - y) / len) * w, ny = ((ax - x) / len) * w;
+  return `M${f(x + nx)} ${f(y + ny)}C${f(ax + nx)} ${f(ay + ny)} ${f(bx + nx * 0.6)} ${f(by + ny * 0.6)} ${f(tx)} ${f(ty)}C${f(bx - nx * 0.6)} ${f(by - ny * 0.6)} ${f(ax - nx)} ${f(ay - ny)} ${f(x - nx)} ${f(y - ny)}z`;
+};
+// Long locks streaming back from the scalp, lower ones hanging heavier, tips curling up.
+const mane = (from, count, reach) => Array.from({ length: count }, (_, i) => {
+  const s = i + from, t = (i + noise(s) * 0.7) / count;
+  const x = 690 + Math.sin(t * 2.1) * 118, y = 62 + t * 190;
+  const long = reach * (0.7 + noise(s + 20) * 0.6), fall = 18 + t * 46 + noise(s + 60) * 26, curl = noise(s + 90) * 40 - 8;
+  return lock([x, y], [x + long * 0.35, y - 16 + t * 14], [x + long * 0.8, y + fall + 10], [x + long, y + fall - curl], 5 + noise(s + 40) * 6);
+}).join('');
+const fringe = [[604, 128, 634, 40], [622, 112, 640, 52], [612, 156, 626, 66], [636, 138, 648, 70], [650, 122, 660, 74], [664, 146, 676, 84], [588, 92, 622, 34]]
+  .map(([tx, ty, ax, ay], i) => lock([686 + i * 2, 66 + i], [ax + 18, ay], [ax - 14, ay + 22], [tx, ty], 5.5)).join('');
+const cowlick = [[752, 14, 700, 18], [798, 26, 730, 14], [724, 10, 690, 26]].map(([tx, ty, ax, ay]) => lock([694, 62], [ax - 8, ay + 14], [ax + 18, ay - 8], [tx, ty], 5)).join('');
+
+const fangs = (x0, x1, y0, y1, count, h) => Array.from({ length: count }, (_, i) => {
+  const t = i / count, w = (x1 - x0) / count, x = x0 + t * (x1 - x0), y = y0 + t * (y1 - y0), tall = h * (1.15 - t * 0.35) * (0.85 + noise(i + h + 30) * 0.3);
+  return `M${f(x)} ${f(y)}L${f(x + w * 0.35)} ${f(y + tall)}L${f(x + w * 0.65)} ${f(y + tall)}L${f(x + w)} ${f(y + (y1 - y0) / count)}z`;
 }).join('');
 
-const teeth = Array.from({ length: 10 }, (_, i) => {
-  const x = -45 + i * 9, bend = ((i - 4.5) / 4.5) ** 2 * 7;
-  return `<rect x="${x}" y="${f(177 - bend)}" width="8" height="15" rx="2.5"/><rect x="${x + 0.5}" y="${f(195 - bend)}" width="7.5" height="13" rx="2.5"/>`;
-}).join('');
+const titan = `<g>
+<path d="M548 366C588 318 650 326 694 292L836 262C856 312 926 316 972 344V372H548z" fill="#a52a18"/>
+<path d="M600 344C640 326 676 326 704 300M700 372L716 296M744 372L748 290M792 372L780 284M842 372L812 276M900 352C870 330 846 316 836 290" fill="none" stroke="#6e160d" stroke-width="7" stroke-linecap="round"/>
+<path d="M622 350C660 334 690 330 712 310M730 366L734 300M822 340L804 290" fill="none" stroke="#dc5a35" stroke-width="4" stroke-linecap="round"/>
+<path d="M664 60L640 104 630 126 616 140 624 154 592 186 597 196 614 199 604 209 646 214 690 212 702 236 688 258 644 264 607 259 598 288 612 307 652 309 702 296 720 330H834L842 180 800 70z" fill="#b8321d"/>
+<path d="M642 213L692 209 706 236 690 262 640 265 662 240z" fill="#3a0b08"/>
+<path d="M700 246C676 226 646 228 618 242 640 254 672 262 696 258z" fill="#7d1a18"/>
+<path d="M616 140L650 134 690 142 676 150 650 172 632 166 624 154z" fill="#3a0b08"/>
+<path d="M592 186L624 154 634 168 622 188 614 199 597 196z" fill="#d9502c"/><path d="M604 190l14-4-4 11z" fill="#3a0b08"/>
+<path d="M650 174L696 158 712 196 692 208 640 206z" fill="#cf4526"/><path d="M598 288L610 266 650 272 690 268 652 294 616 300z" fill="#d04626"/>
+<path d="M696 158L742 140 760 230 722 296 702 296 716 238z" fill="#8c2012"/>
+<path d="M704 168L722 228M716 162L736 224M694 272L724 246M690 284L722 268M640 104L672 116M634 118L664 126" fill="none" stroke="#6e160d" stroke-width="3" stroke-linecap="round"/>
+<g fill="${c.cream}"><path d="${fangs(605, 690, 207, 212, 10, 15)}"/><path d="${fangs(608, 684, 261, 262, 9, -14)}"/></g>
+<circle cx="648" cy="154" r="30" fill="url(#soft)" class="eye"/><ellipse cx="648" cy="154" rx="9" ry="6.5" fill="#fff"/>
+<g fill="#54281a"><path class="wind" d="${mane(100, 26, 200)}"/></g>
+<path d="M668 78C676 40 770 26 816 84 852 134 850 212 838 278L812 262 794 288 776 236 764 252 750 186 738 200 722 138 708 146 696 104z" fill="${c.ink}"/>
+<path d="M738 186L806 168 758 214z" fill="#b8321d"/><path d="M748 190L786 178 758 204z" fill="#6e160d"/>
+<g fill="${c.ink}"><path class="wind late" d="${mane(0, 34, 160)}"/><path class="wind" d="${fringe}${cowlick}"/></g>
+</g>`;
 
-// Exposed muscle: strands running from cheekbone to jaw.
-const strands = [-1, 1].map((s) => Array.from({ length: 7 }, (_, i) => `M${s * (84 - i * 5)} ${112 + i * 5}Q${s * (76 - i * 3)} ${160 + i * 4} ${s * (54 - i * 3)} ${222 + i * 3}`).join('')).join('');
+// Flat, faceless and leaping to the right. The origin is the hip.
+const limb = (d, w, color) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const steel = '#e4e2dc', tan = '#a8713f', strap = '#5a3a22', skin = '#ffe3bd', box = '#8f9d94', boot = '#3b2519', cloth = '#ece8df';
+const soldier = `<g>
+<path d="M-26-114L-120-140-124-131-28-104z" fill="${steel}"/>${limb('M26-60L4-88-18-106', 14, tan)}<circle cx="-22" cy="-108" r="7.5" fill="${skin}"/>${limb('M-28-110L-14-105', 6, '#6d746f')}
+<path d="M-22-102C-60-60-150-70-146-20-142 14-84 8-52 14" fill="none" stroke="#3d423e" stroke-width="2"/>
+<path d="M-74-4L-6-20 2 2-66 20z" fill="#74827a"/>
+${limb('M-12 14L-52 40-78 48', 21, cloth)}${limb('M-70 46L-108 60', 17, boot)}<path d="M-102 50L-128 48-134 58-104 70z" fill="${boot}"/>${limb('M-42 24L-34 42M-54 31L-47 48', 4, strap)}
+${limb('M4 14L50 32', 25, cloth)}${limb('M50 32L42 58', 21, cloth)}${limb('M43 58L34 86', 17, boot)}<path d="M26 82L42 80 62 92 60 99 26 98z" fill="${boot}"/>${limb('M18 6L10 30M32 11L24 36M38 40L58 48', 4, strap)}
+<path d="M-18-12L20 0 22 14 8 28-32 16z" fill="#33191a"/>
+<path d="M-16-14L20 0 54-50 28-70z" fill="#efe9c9"/><path d="M-16-14L4-7 34-66 26-72z" fill="${tan}"/><path d="M20 0L12-3 46-54 56-50z" fill="${tan}"/>${limb('M-16-13L20 0', 6, strap)}${limb('M10-6L38-54', 3.5, strap)}
+<path d="M-70 12L2-6 10 16-60 38z" fill="${box}"/><path d="M-64 23L6 5" stroke="#66736b" stroke-width="2.5"/><circle cx="6" cy="2" r="8" fill="#5b6660"/>
+<g class="cape"><path d="M62-62C50-86 26-88 6-78-26-104-68-112-116-92-100-86-94-76-104-60-124-54-146-44-164-20-126-30-104-20-84-4-58-24-30-20-8-30 20-30 48-38 62-62z" fill="#2f5a41"/><path d="M22-78C-14-70-62-78-104-60-68-62-34-52-8-30 6-44 14-60 22-78zM40-46C10-44-40-44-84-4-58-24-30-20-8-30 14-30 30-36 40-46z" fill="#234634"/></g>
+<path d="M36-78L56-66 50-58 34-66z" fill="${skin}"/><path d="M34-72L44-60 62-62 58-52 40-52 30-66z" fill="#234634"/>
+<path d="M36-104C40-84 50-72 60-72 72-74 78-92 74-108z" fill="${skin}"/>
+<path d="M30-86C22-108 30-134 56-136 60-142 66-142 70-140 66-138 66-136 68-134 82-130 88-114 82-94L78-104 74-92 68-108 62-92 54-110 48-94 44-104 42-84 36-92 38-78z" fill="${c.ink}"/><path d="M30-104L18-100 28-112 18-114 32-122 26-130 42-130z" fill="${c.ink}"/>
+<path d="M126-86L212-138 220-130 132-76z" fill="${steel}"/>${limb('M52-54L88-50 112-68', 14, tan)}<circle cx="118" cy="-74" r="8" fill="${skin}"/>${limb('M110-70L128-82', 6.5, '#6d746f')}
+<path d="M112-66C140-20 70 34 8 8" fill="none" stroke="#3d423e" stroke-width="2"/>
+</g>`;
 
 const hand = (x) => [0, 1, 2, 3].map((i) => `<path d="M${x + i * 25} 366v-${[34, 44, 42, 32][i]}a11 11 0 0 1 22 0v${[34, 44, 42, 32][i]}a11 9 0 0 1-22 0z"/>`).join('');
 
@@ -47,50 +93,33 @@ text{fill:${c.ink}}
 @keyframes rise{0%{opacity:0;transform:none}25%{opacity:.85}100%{opacity:0;transform:translate(46px,-250px)}}
 .spark{fill:${c.cream};animation:drift 7s linear infinite}
 @keyframes drift{0%{opacity:0;transform:translate(-30px,30px)}40%{opacity:1}100%{opacity:0;transform:translate(50px,-60px)}}
-.swing{transform-origin:628px 150px;animation:swing 4.6s ease-in-out infinite alternate}
-@keyframes swing{from{transform:rotate(4deg)}to{transform:rotate(-6deg)}}
+.swing{transform-origin:640px 334px;animation:swing 4.6s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(.6deg)}to{transform:rotate(-1.8deg)}}
+.wind{transform-origin:730px 120px;animation:wind 3.4s ease-in-out infinite alternate}.late{animation-delay:-1.3s}
+@keyframes wind{from{transform:rotate(-1.6deg)}to{transform:rotate(2.4deg) skewY(1.5deg)}}
+.cape{transform-origin:50px -66px;animation:flap 1.9s ease-in-out infinite alternate}
+@keyframes flap{from{transform:rotate(-3deg)}to{transform:rotate(5deg) scaleX(.96)}}
 .eye{animation:glow 5s ease-in-out infinite}
 @keyframes glow{50%{opacity:.55}}
 #wall rect:hover{fill:${c.cream};stroke:${c.cream};stroke-width:3}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.puff{opacity:.25}}
 </style>
 <defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f7dc9b"/><stop offset=".55" stop-color="#f0a044"/><stop offset="1" stop-color="#cf4a1f"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fdf4df"/><stop offset=".38" stop-color="#fbe2ae"/><stop offset=".62" stop-color="#f0a53f"/></linearGradient>
 <radialGradient id="soft"><stop stop-color="#fff6dd"/><stop offset=".45" stop-color="#fff6dd" stop-opacity=".55"/><stop offset="1" stop-color="#fff6dd" stop-opacity="0"/></radialGradient>
 <clipPath id="all"><rect width="960" height="590" rx="14"/></clipPath>
-<clipPath id="skin"><path d="M-88 62C-92 8-52-20 0-20S92 8 88 62C94 120 84 168 66 214L58 300H-58L-66 214C-84 168-94 120-88 62z"/></clipPath>
 </defs>
 <g clip-path="url(#all)">
 <rect width="960" height="590" fill="url(#sky)"/>
-<circle cx="700" cy="170" r="168" fill="#fff3cf" opacity=".55"/>
-<path d="M0 306l60-34 50 20 70-44 64 40 58-22 80 38 60-20 90 34H960v60H0z" fill="#b2441f" opacity=".45"/>
+<path d="M-40 330L330-20H420L70 330zM300 340L640-20H670L360 340zM620 340L960 20V110L720 340z" fill="#f3b45c" opacity=".28"/>
 <g>${steam(0, 17)}</g>
-<g transform="translate(700 86)">
-<path d="M-250 300C-220 236-120 226-64 206H64c56 20 156 30 186 94z" fill="${c.flesh}"/>
-<path d="M-200 262C-150 240-104 236-70 226M200 262C150 240 104 236 70 226M-150 284C-110 262-80 256-56 252M150 284C110 262 80 256 56 252" fill="none" stroke="#c4553a" stroke-width="4" stroke-linecap="round"/>
-<g clip-path="url(#skin)"><rect x="-110" y="-30" width="220" height="340" fill="${c.flesh}"/>
-<path d="${strands}" fill="none" stroke="#c4553a" stroke-width="3" stroke-linecap="round"/>
-<path d="M22-30H110V310H40C64 220 52 120 22-30z" fill="${c.ink}" opacity=".32"/></g>
-<path d="M-70 92L-18 108-22 130Q-52 136-66 116zM70 92L18 108 22 130Q52 136 66 116z" fill="${c.ink}"/>
-<g class="eye" fill="${c.gold}"><circle cx="-41" cy="117" r="7"/><circle cx="41" cy="117" r="7"/></g>
-<path d="M-9 128L-13 156H13L9 128" fill="${c.ink}" opacity=".7"/>
-<path d="M-60 166Q0 184 60 166L52 206Q0 226-52 206z" fill="${c.ink}"/><g fill="${c.cream}">${teeth}</g>
-<path d="${locks}M-90 74C-96 0-50-30 0-30S96 0 90 74L66 50 48 84 26 44 4 80-18 42-42 86-62 48z" fill="${c.ink}"/>
-</g>
-<g opacity=".6">${steam(17, 22)}</g><g>${embers}</g>
-<g fill="none" stroke="${c.ink}" stroke-width="2.4" stroke-linecap="round"><path d="M470 176q8-9 14 0q6-9 14 0M520 214q6-7 11 0q5-7 11 0M438 226q5-6 9 0q4-6 9 0"/></g>
+${titan}
+<g opacity=".3">${steam(17, 22)}</g><g>${embers}</g>
+<g class="swing"><path d="M352 234Q480 300 700 314M346 240Q470 318 690 330" fill="none" stroke="${c.ink}" stroke-width="1.6"/><g transform="translate(345 232) scale(.84)">${soldier}</g></g>
 <g id="wall"><rect y="${top - 8}" width="960" height="${7 * row + 12}" fill="#43372c"/><path d="${parapet}M0 ${top - 9}H960v9H0z" fill="${c.stone}"/>${stones}</g>
-<g fill="${c.flesh}" stroke="${c.ink}" stroke-width="3">${hand(478)}${hand(826)}</g>
-<g class="swing"><path d="M628 150L372 240M628 172L376 246" stroke="${c.ink}" stroke-width="1.6"/>
-<g transform="translate(360 242) rotate(-22) scale(1.35)">
-<path d="M6-10C-18-20-44-12-66 6-52 4-50 8-58 20-40 12-34 16-38 28-20 16-4 14 8 12z" fill="${c.cloak}" stroke="${c.ink}" stroke-width="2" stroke-linejoin="round"/>
-<path d="M4-8C14-12 22-6 20 4L6 14-8 22-24 36-30 32-16 14-4 4zM2 10L8 30-2 46-8 43-2 29-8 14z" fill="${c.ink}"/>
-<circle cx="22" cy="-12" r="8.5" fill="${c.ink}"/><path d="M14-16l-7-3 6-1-4-6 8 3 2-5 5 4 5-2 1 6 4 3-7 0z" fill="${c.ink}"/>
-<path d="M18 0L38 8M14 6L30 18" stroke="${c.ink}" stroke-width="4.5" stroke-linecap="round"/><path d="M36 8L70-14M29 17L66 12" stroke="${c.cream}" stroke-width="2.6" stroke-linecap="round"/><path d="M36 8L70-14M29 17L66 12" stroke="${c.ink}" stroke-width=".7"/>
-</g></g>
-<text class="big" x="38" y="78" font-size="68" font-weight="700">Sibi</text>
-<text class="big" x="38" y="138" font-size="68" font-weight="700">Krishnamoorthy</text>
-<text x="40" y="174" font-size="25">Applied AI and backend engineer</text>
+<g fill="#a52a18" stroke="#3a0b08" stroke-width="3">${hand(500)}${hand(852)}</g>
+<text class="big" x="36" y="74" font-size="62" font-weight="700">Sibi Krishnamoorthy</text>
+<text x="39" y="106" font-size="25">Applied AI and backend engineer</text>
 <rect y="${top + 7 * row + 3}" width="960" height="80" fill="${c.ink}"/>
 <text x="40" y="564" font-size="23" style="fill:${c.cream}">${total.toLocaleString('en-US')} contributions in the past year. Each column of stone is a week, and busy days glow.</text>
 </g>
