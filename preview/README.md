@@ -10,6 +10,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Titan | [titan.md](./titan.md) |
 | Cinema | [cinema.md](./cinema.md) |
 | Train | [train.md](./train.md) |
+| Mission | [mission.md](./mission.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
 

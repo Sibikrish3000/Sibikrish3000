@@ -9,6 +9,7 @@ const themes = {
   titan: ['1f1512', 'ffc94d', 'fbeccb'],
   cinema: ['2b0f45', 'ffc93c', 'fff3d1'],
   train: ['12302f', 'ffb13b', 'ffeccb'],
+  mission: ['33493f', 'efb63e', 'f3e9cf'],
 };
 
 const card = readFileSync(at('orbit'), 'utf8');
