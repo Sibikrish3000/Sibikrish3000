@@ -8,6 +8,7 @@ const themes = {
   manga: ['ffffff', '000000', '000000'],
   titan: ['1f1512', 'ffc94d', 'fbeccb'],
   cinema: ['2b0f45', 'ffc93c', 'fff3d1'],
+  train: ['12302f', 'ffb13b', 'ffeccb'],
 };
 
 const card = readFileSync(at('orbit'), 'utf8');

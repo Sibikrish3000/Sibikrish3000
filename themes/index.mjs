@@ -3,8 +3,9 @@ import * as kolam from './kolam.mjs';
 import * as manga from './manga.mjs';
 import * as titan from './titan.mjs';
 import * as cinema from './cinema.mjs';
+import * as train from './train.mjs';
 
-export const themes = { orbit, kolam, manga, titan, cinema };
+export const themes = { orbit, kolam, manga, titan, cinema, train };
 
 // Unknown or missing names draw the orbit, so a typo never breaks the profile.
 export const pickTheme = (url) => {
