@@ -5,7 +5,7 @@ import { themes } from '../themes/index.mjs';
 
 const check = (page) => {
   const url = new URL(`../${page}`, import.meta.url), text = readFileSync(url, 'utf8');
-  for (const [, src] of text.matchAll(/src="(\.[^"]+)"/g)) assert.ok(existsSync(new URL(src, url)), `${page}: ${src} is missing`);
+  for (const [, src] of text.matchAll(/(?:src|srcset)="(\.[^"]+)"/g)) assert.ok(existsSync(new URL(src, url)), `${page}: ${src} is missing`);
   return new Set([...text.matchAll(/theme=(\w+)/g)].map((m) => m[1]));
 };
 
