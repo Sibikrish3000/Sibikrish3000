@@ -1,7 +1,9 @@
 // node --test scripts/music.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { ago, merge, openUrl, parse, pick, render } from '../api/music.mjs';
+import handler, { merge, openUrl, parse, pick } from '../api/music.mjs';
+import { ago } from '../lib/svg.mjs';
+import { themes } from '../themes/index.mjs';
 
 const listen = (track_name, meta = {}) => ({ listened_at: 1000, track_metadata: { track_name, artist_name: 'A & B', ...meta } });
 const reply = (...listens) => ({ payload: { listens } });
@@ -44,7 +46,7 @@ test('accepts a searched cover only from the same artist', () => {
 test('falls back to submitted names and a search', () => {
   const [t] = parse(reply(listen('<script>"')));
   assert.equal(t.art, '');
-  assert.ok(!render([t]).includes('<script>'));
+  for (const theme of Object.values(themes)) assert.ok(!theme.music([t]).includes('<script>'));
   assert.equal(openUrl(t), 'https://music.youtube.com/search?q=%3Cscript%3E%22%20A%20%26%20B');
   assert.deepEqual(parse({}), []);
 });
@@ -70,6 +72,15 @@ test('serves a card with its cover, and redirects on ?go', async (t) => {
   const go = await call('/api/music?go');
   assert.equal(go.statusCode, 302);
   assert.equal(go.headers.Location, 'https://music.youtube.com/watch?v=1');
+});
+
+test('asks again when ListenBrainz answers with a web page', async (t) => {
+  let asked = 0;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.endsWith('playing-now')) return Response.json(reply());
+    return ++asked === 1 ? new Response('<!DOCTYPE html>') : Response.json(reply(listen('Second try')));
+  });
+  assert.match((await call('/api/music')).body, /Second try/);
 });
 
 test('still draws a card when ListenBrainz is down', async (t) => {

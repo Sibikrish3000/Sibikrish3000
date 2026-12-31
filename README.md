@@ -1,4 +1,4 @@
-<a href="https://sibikrish3000.vercel.app/assets/orbit.svg"><img src="./assets/orbit.svg" width="100%" alt="Sibi Krishnamoorthy, applied AI and backend engineer. A planet ringed by a year of daily contributions, with projects in orbit."></a>
+<a href="https://sibikrish3000.vercel.app/api/header?theme=orbit"><img src="https://sibikrish3000.vercel.app/api/header?theme=orbit" width="100%" alt="Sibi Krishnamoorthy, applied AI and backend engineer. A planet ringed by a year of daily contributions, with projects in orbit."></a>
 
 I build AI systems and the backends that keep them fast: agents, retrieval pipelines, low-latency model serving, and access control that holds up in production. I work as an Associate Software Engineer at [Geopits](https://github.com/geopits) in Bengaluru.
 
@@ -17,7 +17,7 @@ Open the picture above to explore it. Hover a ray to see that day, or click a sa
 
 ### On the turntable
 
-<a href="https://sibikrish3000.vercel.app/api/music?go"><img src="https://sibikrish3000.vercel.app/api/music" width="100%" alt="The track I am playing now, or played last. Opens it in YouTube Music."></a>
+<a href="https://sibikrish3000.vercel.app/api/music?go"><img src="https://sibikrish3000.vercel.app/api/music?theme=orbit" width="100%" alt="The track I am playing now, or played last. Opens it in YouTube Music."></a>
 
 ### Tools I reach for
 

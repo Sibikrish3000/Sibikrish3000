@@ -1,0 +1,12 @@
+// GET /api/header?theme=orbit|kolam|manga   the picture at the top of the profile
+import { readFileSync } from 'node:fs';
+import { pickTheme } from '../themes/index.mjs';
+
+// Refreshed every night by scripts/profile.mjs; each refresh redeploys the site.
+const profile = JSON.parse(readFileSync(new URL('../data/profile.json', import.meta.url), 'utf8'));
+
+export default function handler(req, res) {
+  res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600');
+  res.end(pickTheme(req.url).header(profile));
+}
