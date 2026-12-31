@@ -6,8 +6,9 @@ import * as cinema from './cinema.mjs';
 import * as train from './train.mjs';
 import * as mission from './mission.mjs';
 import * as dive from './dive.mjs';
+import * as block from './block.mjs';
 
-export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive };
+export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive, block };
 
 // Unknown or missing names draw the orbit, so a typo never breaks the profile.
 export const pickTheme = (url) => {
