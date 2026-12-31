@@ -33,22 +33,25 @@ export function merge([now], listens) {
 export const openUrl = (t) => !t ? 'https://music.youtube.com'
   : t.link ?? `https://music.youtube.com/search?q=${encodeURIComponent(`${t.title} ${t.artist}`)}`;
 
-// ListenBrainz now and then answers with a web page; asking again works. Both tries share one time limit.
-async function get(path, signal = AbortSignal.timeout(4000), again = true) {
-  try {
+// ListenBrainz sometimes answers with a web page for a while, so keep asking until the time limit.
+// A real refusal, such as 429, is not asked again.
+async function get(path, signal = AbortSignal.timeout(4000)) {
+  for (;;) {
     const r = await fetch(`${api}/${path}`, { signal });
     if (!r.ok) throw new Error(`ListenBrainz answered ${r.status}`);
-    return await r.json();
-  } catch (e) {
-    if (!again || signal.aborted) throw e;
-    return get(path, signal, false);
+    try { return await r.json(); } catch (e) {
+      if (signal.aborted) throw e;
+      await new Promise((done) => setTimeout(done, 400));
+    }
   }
 }
 
+let remembered = []; // kept while the server stays warm, for when ListenBrainz is down
 async function recent() {
   const [now, listens] = await Promise.allSettled([get('playing-now'), get('listens?count=5')]);
   for (const r of [now, listens]) if (r.reason) console.error('music card:', r.reason.message);
-  return merge(parse(now.value, true), parse(listens.value));
+  if (now.reason && listens.reason) return remembered.map((t) => ({ ...t, playing: false }));
+  return remembered = merge(parse(now.value, true), parse(listens.value));
 }
 
 // For songs that arrive with no cover. Karaoke and tribute versions rank high, so the artist must match.
@@ -96,7 +99,7 @@ export default async function handler(req, res) {
   const tracks = await recent();
   // Short cache: GitHub's image proxy follows it, so the card stays close to live.
   // A visitor within 5 minutes of the last one gets that card at once while a new one is drawn.
-  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', tracks.length ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=300' : 'public, max-age=0, s-maxage=5');
   if (new URL(req.url, 'http://x').searchParams.has('go')) {
     res.statusCode = 302;
     res.setHeader('Location', openUrl(tracks[0]));

@@ -86,5 +86,8 @@ test('asks again when ListenBrainz answers with a web page', async (t) => {
 test('still draws a card when ListenBrainz is down', async (t) => {
   t.mock.method(console, 'error', () => {});
   t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
-  assert.match((await call('/api/music')).body, /Nothing playing/);
+  const { default: fresh } = await import('../api/music.mjs?fresh'); // remembers no songs yet
+  let body;
+  await fresh({ url: '/api/music' }, { setHeader() {}, end(b) { body = b; } });
+  assert.match(body, /Nothing playing/);
 });
