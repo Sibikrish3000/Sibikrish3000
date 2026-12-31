@@ -1,24 +1,12 @@
-import { ago, counted, esc, face, fallback, fit, width } from '../lib/svg.mjs';
+import { ago, counted, esc, f, face, fallback, fit, noise, paint, sliver, width } from '../lib/svg.mjs';
 
 // Inspired by Attack on Titan. Every shape here is original; no artwork from the series is used.
 export const c = { ink: '#1f1512', stone: '#8d7a63', cream: '#fbeccb', gold: '#ffc94d', ember: '#e8622a', flesh: '#8a2c1c', cloak: '#234a37', flare: '#5fd068' };
 const fontFace = `${face('Big', 'grenze-gotisch')}${face('Body', 'grenze')}text{font-family:Body,${fallback}}.big{font-family:Big,Body,${fallback}}`;
 
-const f = (n) => +n.toFixed(1);
-const noise = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1; // fixed scatter, same every run
-
-// One brush stroke: a sliver pointed at both ends.
-const sliver = (x, y, angle, long, w) => {
-  const dx = Math.cos(angle) * long / 2, dy = Math.sin(angle) * long / 2, nx = -Math.sin(angle) * w, ny = Math.cos(angle) * w;
-  return `M${f(x - dx)} ${f(y - dy)}L${f(x - dx * 0.2 + nx)} ${f(y - dy * 0.2 + ny)} ${f(x + dx)} ${f(y + dy)} ${f(x + dx * 0.3 - nx * 0.7)} ${f(y + dy * 0.3 - ny * 0.7)}z`;
-};
-const reds = ['#4a0a0d', '#76100f', '#a01917', '#c2241c', '#d93527', '#ea5640', '#ffb98a'];
 // Muscle painted in slivers. Light falls on the face from the left and glows up from below.
-const muscle = (seed, count, [x0, y0, x1, y1], angle, light, size) => Array.from({ length: count }, (_, i) => {
-  const s = seed + i * 1.7, x = x0 + noise(s) * (x1 - x0), y = y0 + noise(s + 0.31) * (y1 - y0);
-  const shade = Math.max(0, Math.min(6, Math.floor(light(x, y) * 7 + (noise(s + 0.57) - 0.5) * 3.4)));
-  return `<path fill="${reds[shade]}" d="${sliver(x, y, angle(x, y) + (noise(s + 0.83) - 0.5) * 0.5, size * (0.5 + noise(s + 0.91)), 1.6 + noise(s + 0.13) * size * 0.09)}"/>`;
-}).join('');
+const reds = ['#4a0a0d', '#76100f', '#a01917', '#c2241c', '#d93527', '#ea5640', '#ffb98a'];
+const muscle = (...args) => paint(reds, ...args);
 
 // The giant faces us, centred on x = 0: pale skin with muscle showing through the gaps.
 const both = (d) => `<path d="${d}"/><path transform="scale(-1 1)" d="${d}"/>`;
