@@ -5,15 +5,18 @@ import { color as c, esc, fit, fontFace, width } from '../lib/svg.mjs';
 
 const api = 'https://api.listenbrainz.org/1/user/sibikrish';
 
-// mbid_mapping is present only for songs ListenBrainz recognises; it has the cleaner title.
+// mbid_mapping is present only for finished listens that ListenBrainz recognises, never for
+// the song playing now. Some apps send the YouTube address, which gives a link and a cover.
 export function parse(json, playing = false) {
   return (json?.payload?.listens ?? []).map(({ listened_at, track_metadata: t }) => {
     const known = t.mbid_mapping ?? {};
+    const video = t.additional_info?.origin_url?.match(/^https:\/\/(?:music|www)\.youtube\.com\/watch\?(?:.*&)?v=([\w-]{11})(?:&|$)/)?.[1];
     return {
       title: known.recording_name || t.track_name,
       artist: t.artist_name ?? '',
-      art: known.caa_id && known.caa_release_mbid ? `https://coverartarchive.org/release/${known.caa_release_mbid}/${known.caa_id}-250.jpg` : '',
-      link: known.url_rels?.find((l) => l.url?.startsWith('https://music.youtube.com/'))?.url,
+      art: video ? `https://i.ytimg.com/vi/${video}/mqdefault.jpg`
+        : known.caa_id && known.caa_release_mbid ? `https://coverartarchive.org/release/${known.caa_release_mbid}/${known.caa_id}-250.jpg` : '',
+      link: video ? `https://music.youtube.com/watch?v=${video}` : known.url_rels?.find((l) => l.url?.startsWith('https://music.youtube.com/'))?.url,
       playing,
       at: listened_at ?? null,
     };
@@ -47,17 +50,43 @@ async function recent() {
   return merge(parse(now.value, true), parse(listens.value));
 }
 
+// For songs that arrive with no cover. Karaoke and tribute versions rank high, so the artist must match.
+// The Japanese store writes artists in Japanese; those cannot be compared, so the exact title must match.
+export function pick(results, { title, artist }) {
+  const exact = (r) => r.trackName?.toLowerCase() === title.toLowerCase();
+  const same = (results ?? []).filter((r) => r.artistName?.toLowerCase().includes(artist.toLowerCase())
+    || (exact(r) && /[\u3040-\u30ff\u4e00-\u9fff]/.test(r.artistName)));
+  const hit = same.find(exact) ?? same[0];
+  return hit?.artworkUrl100?.replace('100x100', '200x200') ?? '';
+}
+
+async function findArt(t) {
+  if (!t.artist) return '';
+  const title = t.title.split(/ - |\(/)[0].trim() || t.title;
+  const found = await Promise.all(['IN', 'JP'].map(async (country) => {
+    const q = new URLSearchParams({ term: `${title} ${t.artist}`, entity: 'song', limit: '10', country });
+    try {
+      const r = await fetch(`https://itunes.apple.com/search?${q}`, { signal: AbortSignal.timeout(2500) });
+      return r.ok ? pick((await r.json()).results, { title, artist: t.artist }) : '';
+    } catch { return ''; }
+  }));
+  return found.find(Boolean) ?? '';
+}
+
 // An SVG shown as an image cannot load the cover itself, so it is inlined.
-// The Cover Art Archive takes seconds, so a warm server keeps the last cover.
+// Finding one can take seconds, so a warm server keeps the last cover.
 let last = {};
-async function cover(url) {
+async function cover(t) {
+  if (!t) return '';
+  const key = `${t.title}\n${t.artist}\n${t.art}`;
+  if (last.key === key) return last.data;
+  const url = t.art || await findArt(t);
   if (!url) return '';
-  if (last.url === url) return last.data;
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
     const type = r.headers.get('content-type') ?? '';
     if (!r.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type)) return '';
-    last = { url, data: `data:${type};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}` };
+    last = { key, data: `data:${type};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}` };
     return last.data;
   } catch { return ''; }
 }
@@ -102,5 +131,5 @@ export default async function handler(req, res) {
     return res.end();
   }
   res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-  res.end(render(tracks, tracks[0] ? await cover(tracks[0].art) : ''));
+  res.end(render(tracks, await cover(tracks[0])));
 }

@@ -1,7 +1,7 @@
 // node --test scripts/music.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { ago, merge, openUrl, parse, render } from '../api/music.mjs';
+import handler, { ago, merge, openUrl, parse, pick, render } from '../api/music.mjs';
 
 const listen = (track_name, meta = {}) => ({ listened_at: 1000, track_metadata: { track_name, artist_name: 'A & B', ...meta } });
 const reply = (...listens) => ({ payload: { listens } });
@@ -20,6 +20,25 @@ test('uses the matched title, cover and link when a song is recognised', () => {
   assert.equal(t.title, 'Clean');
   assert.equal(t.art, 'https://coverartarchive.org/release/abc/7-250.jpg');
   assert.equal(openUrl(t), 'https://music.youtube.com/watch?v=1');
+});
+
+// Shape copied from a real playing-now reply: no mbid_mapping, no listened_at.
+test('takes the cover and link from the YouTube address of a playing song', () => {
+  const from = (origin_url) => parse(reply({ playing_now: true, track_metadata: { track_name: 'High and Dry', artist_name: 'Radiohead', additional_info: { origin_url } } }), true)[0];
+  const t = from('https://music.youtube.com/watch?v=7fv84nPfTH0');
+  assert.equal(t.art, 'https://i.ytimg.com/vi/7fv84nPfTH0/mqdefault.jpg');
+  assert.equal(openUrl(t), 'https://music.youtube.com/watch?v=7fv84nPfTH0');
+  assert.equal(from('https://example.com/watch?v=7fv84nPfTH0').art, '');
+});
+
+test('accepts a searched cover only from the same artist', () => {
+  const song = { title: 'Vaseegara', artist: 'Harris Jayaraj' };
+  const hit = (trackName, artistName, n) => ({ trackName, artistName, artworkUrl100: `https://x/${n}/100x100bb.jpg` });
+  assert.equal(pick([hit('Vaseegara', 'MIDORI ORGEL', 1)], song), '');
+  assert.equal(pick([hit('Vaseegara (Unplugged)', 'Harris Jayaraj', 1), hit('Vaseegara', 'HARRIS JAYARAJ & Thamarai', 2)], song), 'https://x/2/200x200bb.jpg');
+  const jp = { title: '美しき残酷な世界', artist: 'Yoko Hikasa' };
+  assert.equal(pick([hit('美しき残酷な世界', '日笠陽子', 3)], jp), 'https://x/3/200x200bb.jpg');
+  assert.equal(pick([hit('別の曲', '日笠陽子', 3)], jp), '');
 });
 
 test('falls back to submitted names and a search', () => {
