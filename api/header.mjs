@@ -1,4 +1,4 @@
-// GET /api/header?theme=orbit|kolam|manga   the picture at the top of the profile
+// GET /api/header?theme=orbit|kolam|manga|titan   the picture at the top of the profile
 import { readFileSync } from 'node:fs';
 import { pickTheme } from '../themes/index.mjs';
 

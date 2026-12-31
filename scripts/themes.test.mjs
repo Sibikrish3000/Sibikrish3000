@@ -11,7 +11,7 @@ test('each theme draws its own header and music card', () => {
   assert.equal(new Set(names.map((n) => get(`/api/header?theme=${n}`))).size, names.length);
   for (const n of names) for (const svg of [get(`/api/header?theme=${n}`), themes[n].music([]), themes[n].music([{ title: 'x', artist: 'y', playing: true, at: null }])]) {
     assert.match(svg, /^<svg[\s\S]*<\/svg>$/);
-    assert.doesNotMatch(svg, /undefined|NaN/);
+    assert.doesNotMatch(svg.replace(/base64,[^)"]*/g, ''), /undefined|NaN/); // font data can spell NaN
   }
 });
 
