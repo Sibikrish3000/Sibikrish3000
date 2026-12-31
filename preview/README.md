@@ -13,6 +13,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Mission | [mission.md](./mission.md) |
 | Dive | [dive.md](./dive.md) |
 | Block | [block.md](./block.md) |
+| Gambit | [gambit.md](./gambit.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
 

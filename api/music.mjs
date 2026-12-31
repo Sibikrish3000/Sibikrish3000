@@ -1,4 +1,4 @@
-// GET /api/music?theme=orbit|kolam|manga|titan|cinema|train|mission|dive|block   the music card
+// GET /api/music?theme=orbit|kolam|manga|titan|cinema|train|mission|dive|block|gambit   the music card
 // GET /api/music?go                         opens the current track in YouTube Music
 // Reads public ListenBrainz data, so it needs no key.
 import { pickTheme } from '../themes/index.mjs';
