@@ -1,7 +1,7 @@
 import { ago, counted, esc, face, fallback, fit, width } from '../lib/svg.mjs';
 import { loops, path } from '../lib/kolam.mjs';
 
-const c = { floor: '#8f2a1c', flour: '#fff6ea', turmeric: '#f4b731', leaf: '#1d5a41', bark: '#43130b' };
+export const c = { floor: '#8f2a1c', flour: '#fff6ea', turmeric: '#f4b731', leaf: '#1d5a41', bark: '#43130b' };
 const fontFace = `${face('F', 'arima')}text{font-family:F,${fallback}}`;
 
 // A braid one dot wide around the cover: mirrors on the edge of the 5 by 5 hole turn the line back.

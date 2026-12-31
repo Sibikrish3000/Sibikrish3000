@@ -23,7 +23,7 @@ Open the picture above to explore it. Hover a ray to see that day, or click a sa
 
 <img src="https://skillicons.dev/icons?i=py,go,ts,fastapi,redis,postgres,kafka,pytorch,docker,kubernetes,svelte,aws" alt="Python, Go, TypeScript, FastAPI, Redis, PostgreSQL, Kafka, PyTorch, Docker, Kubernetes, Svelte, AWS">
 
-<img src="./assets/langs.svg" width="420" alt="Most used languages in my public repositories">
+<img src="./assets/langs/orbit.svg" width="420" alt="Most used languages in my public repositories">
 
 ### Say hello
 

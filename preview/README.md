@@ -1,0 +1,19 @@
+# Previews
+
+Each page shows the whole profile in one theme, with live cards.
+
+| Theme | Preview |
+| :-- | :-- |
+| Orbit | [orbit.md](./orbit.md) |
+| Kolam | [kolam.md](./kolam.md) |
+| Manga | [manga.md](./manga.md) |
+| Titan | [titan.md](./titan.md) |
+| Cinema | [cinema.md](./cinema.md) |
+
+To put a theme on the profile, run this from the repo root with its name:
+
+```sh
+sed 's#"\.\./assets/#"./assets/#g' preview/cinema.md > README.md
+```
+
+A new theme needs `themes/<name>.mjs`, a line in `themes/index.mjs`, its colours in `scripts/langs.mjs`, and `preview/<name>.md`.

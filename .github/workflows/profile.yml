@@ -24,9 +24,12 @@ jobs:
         with:
           card: top-langs
           options: username=Sibikrish3000&layout=compact&langs_count=6&hide=jupyter%20notebook,html&disable_animations=true&hide_border=true&border_radius=14&bg_color=0d3b47&title_color=ffd98a&text_color=e8f4ef
-          path: assets/langs.svg
+          path: assets/langs/orbit.svg
           token: ${{ secrets.GITHUB_TOKEN }}
           fail_on_error: true
+
+      - name: Languages card for the other themes
+        run: node scripts/langs.mjs
 
       - name: Commit
         run: |

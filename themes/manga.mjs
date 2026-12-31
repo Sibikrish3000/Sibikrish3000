@@ -1,7 +1,7 @@
 import { ago, counted, esc, face, fallback, fit, pretty, width } from '../lib/svg.mjs';
 
-const c = { ink: '#000000', paper: '#ffffff', spot: '#ff6a1f' };
-const fontFace = `${face('Body', 'zen-maru')}${face('Big', 'dela')}${face('Sfx', 'dela-sfx')}text{font-family:Body,${fallback};font-weight:700}.big{font-family:Big,Body,${fallback};font-weight:400}.sfx{font-family:Sfx,sans-serif;font-weight:400}`; // dela-sfx holds only カタジャーンシ;
+export const c = { ink: '#000000', paper: '#ffffff', spot: '#ff6a1f' };
+export const fontFace = `${face('Body', 'zen-maru')}${face('Big', 'dela')}${face('Sfx', 'dela-sfx')}text{font-family:Body,${fallback};font-weight:700}.big{font-family:Big,Body,${fallback};font-weight:400}.sfx{font-family:Sfx,sans-serif;font-weight:400}`; // dela-sfx holds only カタジャーンシ;
 
 const f = (n) => +n.toFixed(1);
 const noise = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1; // fixed scatter, same every run
