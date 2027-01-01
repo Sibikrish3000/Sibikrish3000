@@ -20,6 +20,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Lantern | [lantern.md](./lantern.md) |
 | Skypost | [skypost.md](./skypost.md) |
 | Voyage | [voyage.md](./voyage.md) |
+| Blocks | [blocks.md](./blocks.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
 
