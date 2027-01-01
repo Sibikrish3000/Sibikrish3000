@@ -20,8 +20,9 @@ import * as spirits from './spirits.mjs';
 import * as critters from './critters.mjs';
 import * as graveyard from './graveyard.mjs';
 import * as market from './market.mjs';
+import * as ronin from './ronin.mjs';
 
-export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive, block, gambit, marble, silk, tall, lantern, skypost, voyage, blocks, spider, spirits, critters, graveyard, market };
+export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive, block, gambit, marble, silk, tall, lantern, skypost, voyage, blocks, spider, spirits, critters, graveyard, market, ronin };
 
 // theme=random moves on every ten minutes. The page is many pictures, each requested on its own, so the clock picks:
 // every request in the same slot gets the same theme. The README asks for mode=dark or mode=light with <picture>.
@@ -29,9 +30,9 @@ export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive
 // the theme's header is its top picture, so the contributions slot further down stays empty.
 export const pools = {
   dark: ['dive', 'block', 'silk', 'lantern', 'graveyard', 'market', 'skypost', 'orbit', 'kolam', 'cinema', 'train'],
-  light: ['dive', 'gambit', 'marble', 'tall', 'critters', 'manga', 'mission', 'titan'],
+  light: ['dive', 'gambit', 'marble', 'tall', 'critters', 'manga', 'mission', 'titan', 'ronin'],
 };
-export const heroes = { dive: 'surface', block: 'roof', silk: 'loom', lantern: 'warden', graveyard: 'start', market: 'entrance', gambit: 'sovereign', marble: 'globe', tall: 'head', skypost: 'title', critters: 'cover', orbit: null, kolam: null, manga: null, cinema: null, train: null, mission: null, titan: null };
+export const heroes = { dive: 'surface', block: 'roof', silk: 'loom', lantern: 'warden', graveyard: 'start', market: 'entrance', gambit: 'sovereign', marble: 'globe', tall: 'head', skypost: 'title', critters: 'cover', orbit: null, kolam: null, manga: null, cinema: null, train: null, mission: null, titan: null, ronin: 'cover' };
 export const slot = 600_000;
 
 const query = (url) => new URL(url, 'http://x').searchParams;

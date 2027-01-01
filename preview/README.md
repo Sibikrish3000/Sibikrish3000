@@ -26,6 +26,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Critters | [critters.md](./critters.md) |
 | Graveyard Shift | [graveyard.md](./graveyard.md) |
 | Night Market | [market.md](./market.md) |
+| Red Moon | [ronin.md](./ronin.md) |
 | Random rotation | [random.md](./random.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
