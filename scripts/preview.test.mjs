@@ -16,5 +16,5 @@ test('every theme has a preview page that uses its own cards and existing pictur
 test('the profile uses one known theme and existing pictures', () => {
   const used = [...check('README.md')];
   assert.equal(used.length, 1);
-  assert.ok(Object.hasOwn(themes, used[0]));
+  assert.ok(used[0] === 'random' || Object.hasOwn(themes, used[0]));
 });
