@@ -31,6 +31,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Breakwater | [mecha.md](./mecha.md) |
 | Arcana | [arcana.md](./arcana.md) |
 | Woodblock | [ukiyo.md](./ukiyo.md) |
+| Dune Sea | [dunes.md](./dunes.md) |
 | Random rotation | [random.md](./random.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
