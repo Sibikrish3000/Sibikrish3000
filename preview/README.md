@@ -15,6 +15,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Block | [block.md](./block.md) |
 | Gambit | [gambit.md](./gambit.md) |
 | Marble | [marble.md](./marble.md) |
+| Silk | [silk.md](./silk.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
 
