@@ -21,6 +21,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Skypost | [skypost.md](./skypost.md) |
 | Voyage | [voyage.md](./voyage.md) |
 | Blocks | [blocks.md](./blocks.md) |
+| Spider | [spider.md](./spider.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
 
