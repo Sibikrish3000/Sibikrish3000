@@ -19,6 +19,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Tall | [tall.md](./tall.md) |
 | Lantern | [lantern.md](./lantern.md) |
 | Skypost | [skypost.md](./skypost.md) |
+| Voyage | [voyage.md](./voyage.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
 
