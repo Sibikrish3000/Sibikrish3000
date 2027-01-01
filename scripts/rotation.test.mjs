@@ -1,0 +1,29 @@
+// node --test scripts/rotation.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import slice from '../api/slice.mjs';
+import { heroes, pools, secondsLeft, slot, themeName, themes } from '../themes/index.mjs';
+
+const get = (url) => { const res = { statusCode: 200, setHeader() {}, end(b) { res.body = String(b); } }; slice({ url }, res); return res; };
+
+test('one slot gives every request the same theme, and the next slot moves on', () => {
+  for (const mode of ['dark', 'light']) {
+    const url = `/api/header?theme=random&mode=${mode}`;
+    assert.equal(themeName(url, 0), themeName(url, slot - 1));
+    assert.notEqual(themeName(url, 0), themeName(url, slot));
+    assert.deepEqual(pools[mode].map((_, i) => themeName(url, i * slot)), pools[mode]);
+  }
+  assert.equal(secondsLeft(slot - 500), 1);
+});
+
+test('every picture exists for every theme in the rotation', () => {
+  for (const theme of Object.keys(heroes)) {
+    assert.ok(Object.hasOwn(themes, theme));
+    for (const name of ['hero', 'dcd', 'gowinbridge', 'realtime-fraud-engine', 'Project-Epoch-Zero', 'LyricFlow', 'rag-invoice-processor', 'website', 'linkedin', 'instagram', 'coffee'])
+      for (const mode of ['dark', 'light']) assert.match(get(`/api/slice?name=${name}&theme=${theme}&mode=${mode}`).body, /^<svg/);
+  }
+});
+
+test('refuses names that are not pictures', () => {
+  for (const q of ['', '?name=../fonts/mukta', '?name=nope']) assert.equal(get('/api/slice' + q).statusCode, 404);
+});

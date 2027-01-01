@@ -1,7 +1,7 @@
-// GET /api/music?theme=orbit|kolam|manga|titan|cinema|train|mission|dive|block|gambit|marble|silk|tall|lantern|skypost|voyage|blocks|spider|spirits|critters|graveyard|market   the music card
+// GET /api/music?theme=orbit|kolam|manga|titan|cinema|train|mission|dive|block|gambit|marble|silk|tall|lantern|skypost|voyage|blocks|spider|spirits|critters|graveyard|market|random   the music card
 // GET /api/music?go                         opens the current track in YouTube Music
 // Reads public ListenBrainz data, so it needs no key.
-import { pickTheme } from '../themes/index.mjs';
+import { isRandom, pickTheme, secondsLeft } from '../themes/index.mjs';
 
 const api = 'https://api.listenbrainz.org/1/user/sibikrish';
 
@@ -97,9 +97,10 @@ async function cover(t) {
 
 export default async function handler(req, res) {
   const tracks = await recent();
+  const random = isRandom(req.url);
   // Short cache: GitHub's image proxy follows it, so the card stays close to live.
   // A visitor within 5 minutes of the last one gets that card at once while a new one is drawn.
-  res.setHeader('Cache-Control', tracks.length ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=300' : 'public, max-age=0, s-maxage=5');
+  res.setHeader('Cache-Control', random ? `public, max-age=0, s-maxage=${Math.min(tracks.length ? 30 : 5, secondsLeft())}` : tracks.length ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=300' : 'public, max-age=0, s-maxage=5');
   if (new URL(req.url, 'http://x').searchParams.has('go')) {
     res.statusCode = 302;
     res.setHeader('Location', openUrl(tracks[0]));

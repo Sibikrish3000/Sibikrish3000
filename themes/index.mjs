@@ -23,8 +23,25 @@ import * as market from './market.mjs';
 
 export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive, block, gambit, marble, silk, tall, lantern, skypost, voyage, blocks, spider, spirits, critters, graveyard, market };
 
-// Unknown or missing names draw the orbit, so a typo never breaks the profile.
-export const pickTheme = (url) => {
-  const name = new URL(url, 'http://x').searchParams.get('theme')?.toLowerCase();
-  return Object.hasOwn(themes, name ?? '') ? themes[name] : orbit;
+// theme=random moves on every ten minutes. The page is many pictures, each requested on its own, so the clock picks:
+// every request in the same slot gets the same theme. The README asks for mode=dark or mode=light with <picture>.
+// Only full-page themes drawn with their own characters take part. The value is each theme's top picture.
+export const pools = {
+  dark: ['dive', 'block', 'silk', 'lantern', 'graveyard', 'market', 'skypost'],
+  light: ['dive', 'gambit', 'marble', 'tall', 'critters'],
 };
+export const heroes = { dive: 'surface', block: 'roof', silk: 'loom', lantern: 'warden', graveyard: 'start', market: 'entrance', gambit: 'sovereign', marble: 'globe', tall: 'head', skypost: 'title', critters: 'cover' };
+export const slot = 600_000;
+
+const query = (url) => new URL(url, 'http://x').searchParams;
+export const isRandom = (url) => query(url).get('theme')?.toLowerCase() === 'random';
+export const modeOf = (url) => query(url).get('mode') === 'dark' ? 'dark' : 'light';
+export const themeName = (url, now = Date.now()) => {
+  const name = query(url).get('theme')?.toLowerCase() ?? '';
+  if (name === 'random') { const pool = pools[modeOf(url)]; return pool[Math.floor(now / slot) % pool.length]; }
+  // Unknown or missing names draw the orbit, so a typo never breaks the profile.
+  return Object.hasOwn(themes, name) ? name : 'orbit';
+};
+export const pickTheme = (url, now) => themes[themeName(url, now)];
+// A random picture must not outlive its slot in the CDN.
+export const secondsLeft = (now = Date.now()) => Math.max(1, Math.floor((slot - (now % slot)) / 1000));
