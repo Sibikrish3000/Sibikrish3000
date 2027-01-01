@@ -11,8 +11,9 @@ import * as gambit from './gambit.mjs';
 import * as marble from './marble.mjs';
 import * as silk from './silk.mjs';
 import * as tall from './tall.mjs';
+import * as lantern from './lantern.mjs';
 
-export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive, block, gambit, marble, silk, tall };
+export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive, block, gambit, marble, silk, tall, lantern };
 
 // Unknown or missing names draw the orbit, so a typo never breaks the profile.
 export const pickTheme = (url) => {
