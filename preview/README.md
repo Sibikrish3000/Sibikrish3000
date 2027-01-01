@@ -29,6 +29,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Red Moon | [ronin.md](./ronin.md) |
 | Rank S | [hunter.md](./hunter.md) |
 | Breakwater | [mecha.md](./mecha.md) |
+| Arcana | [arcana.md](./arcana.md) |
 | Random rotation | [random.md](./random.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
