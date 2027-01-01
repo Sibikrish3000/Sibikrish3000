@@ -22,6 +22,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Voyage | [voyage.md](./voyage.md) |
 | Blocks | [blocks.md](./blocks.md) |
 | Spider | [spider.md](./spider.md) |
+| Spirits | [spirits.md](./spirits.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
 

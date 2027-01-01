@@ -16,8 +16,9 @@ import * as skypost from './skypost.mjs';
 import * as voyage from './voyage.mjs';
 import * as blocks from './blocks.mjs';
 import * as spider from './spider.mjs';
+import * as spirits from './spirits.mjs';
 
-export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive, block, gambit, marble, silk, tall, lantern, skypost, voyage, blocks, spider };
+export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive, block, gambit, marble, silk, tall, lantern, skypost, voyage, blocks, spider, spirits };
 
 // Unknown or missing names draw the orbit, so a typo never breaks the profile.
 export const pickTheme = (url) => {
