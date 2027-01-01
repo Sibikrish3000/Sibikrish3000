@@ -25,12 +25,13 @@ export const themes = { orbit, kolam, manga, titan, cinema, train, mission, dive
 
 // theme=random moves on every ten minutes. The page is many pictures, each requested on its own, so the clock picks:
 // every request in the same slot gets the same theme. The README asks for mode=dark or mode=light with <picture>.
-// Only full-page themes drawn with their own characters take part. The value is each theme's top picture.
+// Only full-page themes drawn with their own characters take part. The value is each theme's top picture; null means
+// the theme's header is its top picture, so the contributions slot further down stays empty.
 export const pools = {
-  dark: ['dive', 'block', 'silk', 'lantern', 'graveyard', 'market', 'skypost'],
-  light: ['dive', 'gambit', 'marble', 'tall', 'critters'],
+  dark: ['dive', 'block', 'silk', 'lantern', 'graveyard', 'market', 'skypost', 'orbit', 'kolam', 'cinema', 'train'],
+  light: ['dive', 'gambit', 'marble', 'tall', 'critters', 'manga', 'mission'],
 };
-export const heroes = { dive: 'surface', block: 'roof', silk: 'loom', lantern: 'warden', graveyard: 'start', market: 'entrance', gambit: 'sovereign', marble: 'globe', tall: 'head', skypost: 'title', critters: 'cover' };
+export const heroes = { dive: 'surface', block: 'roof', silk: 'loom', lantern: 'warden', graveyard: 'start', market: 'entrance', gambit: 'sovereign', marble: 'globe', tall: 'head', skypost: 'title', critters: 'cover', orbit: null, kolam: null, manga: null, cinema: null, train: null, mission: null };
 export const slot = 600_000;
 
 const query = (url) => new URL(url, 'http://x').searchParams;

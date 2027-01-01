@@ -1,6 +1,7 @@
 // node --test scripts/rotation.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import header from '../api/header.mjs';
 import slice from '../api/slice.mjs';
 import { heroes, pools, secondsLeft, slot, themeName, themes } from '../themes/index.mjs';
 
@@ -21,7 +22,21 @@ test('every picture exists for every theme in the rotation', () => {
     assert.ok(Object.hasOwn(themes, theme));
     for (const name of ['hero', 'dcd', 'gowinbridge', 'realtime-fraud-engine', 'Project-Epoch-Zero', 'LyricFlow', 'rag-invoice-processor', 'website', 'linkedin', 'instagram', 'coffee'])
       for (const mode of ['dark', 'light']) assert.match(get(`/api/slice?name=${name}&theme=${theme}&mode=${mode}`).body, /^<svg/);
+    assert.ok(themes[theme]);
   }
+});
+
+test('a header is never shown twice in the rotation', () => {
+  const now = Date.now;
+  try {
+    for (const mode of ['dark', 'light']) pools[mode].forEach((theme, i) => {
+      Date.now = () => i * slot;
+      const q = `?theme=random&mode=${mode}`;
+      let body; header({ url: '/api/header' + q }, { setHeader() {}, end: (b) => { body = b; } });
+      assert.equal(body.includes('height="1"') && body.length < 200, heroes[theme] === null, theme);
+      if (heroes[theme] === null) assert.notEqual(get(`/api/slice${q}&name=hero`).body, body);
+    });
+  } finally { Date.now = now; }
 });
 
 test('refuses names that are not pictures', () => {
