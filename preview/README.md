@@ -28,6 +28,7 @@ Each page shows the whole profile in one theme, with live cards.
 | Night Market | [market.md](./market.md) |
 | Red Moon | [ronin.md](./ronin.md) |
 | Rank S | [hunter.md](./hunter.md) |
+| Breakwater | [mecha.md](./mecha.md) |
 | Random rotation | [random.md](./random.md) |
 
 To put a theme on the profile, run this from the repo root with its name:
