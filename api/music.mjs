@@ -1,4 +1,4 @@
-// GET /api/music?theme=orbit|kolam|manga|titan|cinema|train|mission|dive|block|gambit|marble|silk|tall|lantern|skypost|voyage|blocks|spider|spirits|critters|graveyard|market|ronin|random   the music card
+// GET /api/music?theme=orbit|kolam|manga|titan|cinema|train|mission|dive|block|gambit|marble|silk|tall|lantern|skypost|voyage|blocks|spider|spirits|critters|graveyard|market|ronin|hunter|random   the music card
 // GET /api/music?go                         opens the current track in YouTube Music
 // Reads public ListenBrainz data, so it needs no key.
 import { isRandom, pickTheme, secondsLeft } from '../themes/index.mjs';

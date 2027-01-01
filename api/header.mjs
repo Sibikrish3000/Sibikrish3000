@@ -1,4 +1,4 @@
-// GET /api/header?theme=orbit|kolam|manga|titan|cinema|train|mission|dive|block|gambit|marble|silk|tall|lantern|skypost|voyage|blocks|spider|spirits|critters|graveyard|market|ronin|random   the picture at the top of the profile
+// GET /api/header?theme=orbit|kolam|manga|titan|cinema|train|mission|dive|block|gambit|marble|silk|tall|lantern|skypost|voyage|blocks|spider|spirits|critters|graveyard|market|ronin|hunter|random   the picture at the top of the profile
 import { readFileSync } from 'node:fs';
 import { heroes, isRandom, pickTheme, secondsLeft, themeName } from '../themes/index.mjs';
 
